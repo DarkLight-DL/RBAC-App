@@ -1,0 +1,30 @@
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import connectDB from "./config/db.js";
+import authRoutes from "./routes/auth.js";
+import userRoutes from "./routes/users.js";
+
+dotenv.config();
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+// server
+connectDB();
+
+app.get("/", (req, res) => res.json({ message: "RBAC backend running" }));
+
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
+
+// generic error handler (simple)
+app.use((err, req, res, next) => {
+  console.error("Unhandled error:", err);
+  res.status(500).json({ message: "Server error" });
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`)
+});
